@@ -29,7 +29,6 @@ public class KazikPlugin extends JavaPlugin implements Listener, CommandExecutor
     private NamespacedKey tempWeaponKey;
     private NamespacedKey tempArrowKey;
     private final Random random = new Random();
-
     private final Map<UUID, Integer> pendingDropSlots = new HashMap<>();
 
     @Override
@@ -50,13 +49,11 @@ public class KazikPlugin extends JavaPlugin implements Listener, CommandExecutor
             sender.sendMessage("§cЭту команду может использовать только игрок!");
             return true;
         }
-
         ItemStack chest = createMagicChest();
         HashMap<Integer, ItemStack> leftover = player.getInventory().addItem(chest);
         if (!leftover.isEmpty()) {
             player.getWorld().dropItemNaturally(player.getLocation(), chest);
         }
-
         player.sendMessage("§6Вы получили §e«Магический сундук»§6! Выбросьте его (Q), чтобы испытать удачу.");
         player.playSound(player.getLocation(), Sound.ENTITY_EXPERIENCE_ORB_PICKUP, 1.0f, 1.2f);
         return true;
@@ -107,7 +104,6 @@ public class KazikPlugin extends JavaPlugin implements Listener, CommandExecutor
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onInventoryClick(InventoryClickEvent event) {
         if (!(event.getWhoClicked() instanceof Player player)) return;
-
         if (isTempWeapon(event.getCurrentItem()) || isTempWeapon(event.getCursor()) ||
             isTempArrow(event.getCurrentItem()) || isTempArrow(event.getCursor())) {
             if (event.getClickedInventory() != null && !(event.getClickedInventory() instanceof PlayerInventory)) {
@@ -115,7 +111,6 @@ public class KazikPlugin extends JavaPlugin implements Listener, CommandExecutor
                 return;
             }
         }
-
         InventoryAction action = event.getAction();
         if (action == InventoryAction.DROP_ALL_SLOT || action == InventoryAction.DROP_ONE_SLOT) {
             if (event.getClickedInventory() instanceof PlayerInventory && isMagicChest(event.getCurrentItem())) {
@@ -123,7 +118,6 @@ public class KazikPlugin extends JavaPlugin implements Listener, CommandExecutor
             }
         }
     }
-
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onPlayerDrop(PlayerDropItemEvent event) {
         ItemStack droppedItem = event.getItemDrop().getItemStack();
@@ -137,7 +131,6 @@ public class KazikPlugin extends JavaPlugin implements Listener, CommandExecutor
 
         if (isMagicChest(droppedItem)) {
             PlayerInventory inv = player.getInventory();
-
             Integer recordedSlot = pendingDropSlots.remove(player.getUniqueId());
             int targetSlot = (recordedSlot != null) ? recordedSlot : inv.getHeldItemSlot();
 
@@ -189,11 +182,9 @@ public class KazikPlugin extends JavaPlugin implements Listener, CommandExecutor
                         cancel();
                         return;
                     }
-
                     if (secondsLeft <= 5 && secondsLeft > 0) {
                         player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_HAT, 0.6f, 1.5f);
                     }
-
                     if (secondsLeft <= 0) {
                         restoreChest(player, weaponId, returnSlot);
                         player.sendMessage("§6Время вышло! Оружие снова превратилось в §e«Магический сундук»§6.");
@@ -201,7 +192,6 @@ public class KazikPlugin extends JavaPlugin implements Listener, CommandExecutor
                         cancel();
                         return;
                     }
-
                     secondsLeft--;
                 }
             }.runTaskTimer(this, 0L, 20L);
@@ -227,54 +217,6 @@ public class KazikPlugin extends JavaPlugin implements Listener, CommandExecutor
         int choice = random.nextInt(4);
         ItemStack weapon;
         String weaponName;
-
-        switch (choice) {
-            case 0 -> {
-                weapon = new ItemStack(Material.DIAMOND_SWORD);
-                weapon.addEnchantment(Enchantment.SHARPNESS, 3);
-                weaponName = "§bМагический Меч §7(30 сек.)";
-            }
-            case 1 -> {
-                weapon = new ItemStack(Material.DIAMOND_AXE);
-                weapon.addEnchantment(Enchantment.SHARPNESS, 3);
-                                  if (secondsLeft <= 5 && secondsLeft > 0) {
-                        player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_HAT, 0.6f, 1.5f);
-                    }
-
-                    if (secondsLeft <= 0) {
-                        restoreChest(player, weaponId, returnSlot);
-                        player.sendMessage("§6Время вышло! Оружие снова превратилось в §e«Магический сундук»§6.");
-                        player.playSound(player.getLocation(), Sound.ENTITY_ITEM_PICKUP, 1.0f, 0.8f);
-                        cancel();
-                        return;
-                    }
-
-                    secondsLeft--;
-                }
-            }.runTaskTimer(this, 0L, 20L);
-        }
-    }
-
-    @EventHandler
-    public void onPlayerQuit(PlayerQuitEvent event) {
-        Player player = event.getPlayer();
-        pendingDropSlots.remove(player.getUniqueId());
-        PlayerInventory inv = player.getInventory();
-        ItemStack[] contents = inv.getContents();
-        for (int i = 0; i < contents.length; i++) {
-            if (isTempArrow(contents[i])) {
-                inv.setItem(i, null);
-            } else if (isTempWeapon(contents[i])) {
-                inv.setItem(i, createMagicChest());
-            }
-        }
-    }
-
-    private ItemStack createRandomWeapon(String weaponId) {
-        int choice = random.nextInt(4);
-        ItemStack weapon;
-        String weaponName;
-
         switch (choice) {
             case 0 -> {
                 weapon = new ItemStack(Material.DIAMOND_SWORD);
@@ -299,7 +241,6 @@ public class KazikPlugin extends JavaPlugin implements Listener, CommandExecutor
                 weaponName = "§eМагический Лук §7(30 сек.)";
             }
         }
-
         ItemMeta meta = weapon.getItemMeta();
         if (meta != null) {
             meta.setDisplayName(weaponName);
@@ -314,7 +255,6 @@ public class KazikPlugin extends JavaPlugin implements Listener, CommandExecutor
         PlayerInventory inv = player.getInventory();
         ItemStack[] contents = inv.getContents();
         boolean replaced = false;
-
         for (int i = 0; i < contents.length; i++) {
             ItemStack item = contents[i];
             if (isTempArrow(item)) {
@@ -330,7 +270,6 @@ public class KazikPlugin extends JavaPlugin implements Listener, CommandExecutor
                 }
             }
         }
-
         if (!replaced) {
             if (inv.getItem(fallbackSlot) == null) {
                 inv.setItem(fallbackSlot, createMagicChest());
@@ -340,5 +279,3 @@ public class KazikPlugin extends JavaPlugin implements Listener, CommandExecutor
         }
     }
 }
-
-
